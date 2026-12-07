@@ -22,7 +22,9 @@ async function startCamera(videoElement) {
     scanningInterval = setInterval(() => {
       if (isProcessing || !videoElement.videoWidth) return;
       
-      const canvas = document.getElementById('camera-canvas');
+     const activeTab = document.querySelector('.tab.active').dataset.tab;
+      const canvasId = activeTab === 'anahtar' ? 'camera-canvas-anahtar' : 'camera-canvas-tarama';
+      const canvas = document.getElementById(canvasId);
       const ctx = canvas.getContext('2d');
       canvas.width = videoElement.videoWidth;
       canvas.height = videoElement.videoHeight;
