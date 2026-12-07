@@ -1,3 +1,5 @@
+// js/app.js
+
 // ===== MOBİL / MASAÜSTÜ AYRIMI =====
 const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent)
                  || ('ontouchstart' in window && window.innerWidth < 900);
@@ -22,11 +24,6 @@ function setupTabs() {
   const contents = document.querySelectorAll('.tab-content');
 
   tabs.forEach(tab => {
-   function setupTabs() {
-  const tabs = document.querySelectorAll('.tab');
-  const contents = document.querySelectorAll('.tab-content');
-
-  tabs.forEach(tab => {
     tab.addEventListener('click', () => {
       const target = tab.dataset.tab;
 
@@ -37,18 +34,15 @@ function setupTabs() {
       const content = document.getElementById('tab-' + target);
       if (content) content.classList.add('active');
 
-      // Sekme değiştiğinde kamera alanlarını hazırla
+      // Sekme değiştiğinde ilgili ekranı hazırla
       if (target === 'anahtar') renderAnswerKey();
       if (target === 'tarama') renderScan();
       if (target === 'sonuclar') renderResults();
     });
   });
 }
-   
 
 // ===== POP-UP =====
-// type: 'success' | 'error' | 'info'
-// duration: ms (error için 0 = elle kapatılır)
 function showPopup(message, type = 'info', duration = 2500) {
   const layer = document.getElementById('popup-layer');
   if (!layer) return;
@@ -62,19 +56,12 @@ function showPopup(message, type = 'info', duration = 2500) {
     setTimeout(() => el.remove(), duration);
   } else {
     el.style.cursor = 'pointer';
-    el.title = 'Kapatmak için dokunun';
     el.addEventListener('click', () => el.remove());
   }
 }
 
-// ===== BAŞLAT =====
-document.addEventListener('DOMContentLoaded', () => {
-  setupView();
-  setupTabs();
-  window.addEventListener('resize', setupView);
-
-  // İlk açılışta sekmeleri doldur
-  function renderAnswerKey() {
+// ===== ANAHTAR SEKMESİ ARAYÜZÜ =====
+function renderAnswerKey() {
   const container = document.getElementById('tab-anahtar');
   if (!container) return;
 
@@ -111,10 +98,28 @@ document.addEventListener('DOMContentLoaded', () => {
   container.innerHTML = html;
 }
 
-// ==========================================
-// SONUÇ EKRANINI GÜNCELLE
-// ==========================================
+// ===== TARAMA SEKMESİ ARAYÜZÜ =====
+function renderScan() {
+  const container = document.getElementById('tab-tarama');
+  if (!container) return;
+  
+  // Eğer zaten açıksa tekrar çizme
+  if (document.getElementById('camera-video-tarama')) return;
 
+  container.innerHTML = `
+    <div class="camera-container" style="margin-bottom: 16px;">
+      <video id="camera-video-tarama" autoplay playsinline muted style="width:100%; height:100%; object-fit:cover;"></video>
+      <canvas id="camera-canvas-tarama" style="display:none;"></canvas>
+    </div>
+    
+    <div style="margin-bottom: 16px; display: flex; gap: 10px;">
+      <button class="btn btn-primary" onclick="startCamera(document.getElementById('camera-video-tarama'))" style="flex:1;">📷 Kamerayı Aç</button>
+      <button class="btn" onclick="toggleTorch()" style="flex:1; background:#333; color:white;">🔦 Fener</button>
+    </div>
+  `;
+}
+
+// ===== SONUÇLAR SEKMESİ ARAYÜZÜ =====
 function renderResults() {
   const container = document.getElementById('tab-sonuclar');
   if (!container) return;
@@ -155,47 +160,41 @@ function renderResults() {
   container.innerHTML = html;
 }
 
+// ===== DEĞERLENDİRME VE PUANLAMA =====
+function evaluateForm(studentAnswers, answerKey) {
+  let correct = 0, wrong = 0, blank = 0;
+  const details = [];
+
+  for (let i = 0; i < answerKey.length; i++) {
+    const keyAns = answerKey[i];
+    const stuAns = studentAnswers[i];
+
+    if (stuAns === null || stuAns === undefined || stuAns === '') {
+      blank++;
+      details.push({ index: i + 1, status: 'blank', student: '-', correct: keyAns });
+    } else if (Array.isArray(stuAns)) {
+      wrong++; // Mükerrer yanlış sayılır
+      details.push({ index: i + 1, status: 'duplicate', student: stuAns.join(','), correct: keyAns });
+    } else if (stuAns === keyAns) {
+      correct++;
+      details.push({ index: i + 1, status: 'correct', student: stuAns, correct: keyAns });
+    } else {
+      wrong++;
+      details.push({ index: i + 1, status: 'wrong', student: stuAns, correct: keyAns });
+    }
+  }
+
+  const score = (correct / answerKey.length) * 100;
+  return { correct, wrong, blank, score, details };
+}
+
+// ===== SİLME İŞLEMLERİ =====
 function handleClearResults() {
   if (confirm('Tüm sonuçlar silinecek. Emin misiniz? (Cevap anahtarı korunacaktır)')) {
     clearResults();
     renderResults();
     showPopup('Sonuçlar silindi.', 'success');
   }
-}
-
-// ==========================================
-// CEVAP ANAHTARI EKRANINI GÜNCELLE
-// ==========================================
-
-function renderAnswerKey() {
-  const container = document.getElementById('tab-anahtar');
-  if (!container) return;
-
-  const key = getAnswerKey();
-
-  let html = `
-    <div style="margin-bottom: 16px;">
-      <button class="btn btn-primary" onclick="alert('Kamera ile anahtar okuma özelliği bir sonraki adımda eklenecek.')" style="width:100%;">📷 Kamera ile Anahtar Oku</button>
-    </div>
-  `;
-
-  if (!key) {
-    html += `<p style="text-align:center; color:var(--warning); margin-top:20px;">Henüz cevap anahtarı okutulmadı. Lütfen 000000000 numaralı formu okutun.</p>`;
-  } else {
-    html += `<div style="background:var(--card); padding:16px; border-radius:12px;">`;
-    html += `<h3 style="margin-bottom:12px; font-size:15px;">Mevcut Cevap Anahtarı</h3>`;
-    html += `<div style="display:flex; flex-wrap:wrap; gap:8px;">`;
-    key.forEach((ans, i) => {
-      html += `<div style="background:var(--bg); padding:6px 10px; border-radius:6px; font-size:13px;">
-        <span style="color:var(--muted);">${i+1}.</span> <strong>${ans || '-'}</strong>
-      </div>`;
-    });
-    html += `</div>`;
-    html += `<button class="btn" onclick="handleClearAnswerKey()" style="margin-top:16px; background:#ef4444; color:white; width:100%;">🗑️ Anahtarı Sil</button>`;
-    html += `</div>`;
-  }
-
-  container.innerHTML = html;
 }
 
 function handleClearAnswerKey() {
@@ -205,22 +204,17 @@ function handleClearAnswerKey() {
     showPopup('Cevap anahtarı silindi.', 'success');
   }
 }
-function renderScan() {
-  const container = document.getElementById('tab-tarama');
-  if (!container) return;
 
-  // Eğer zaten kamera açıksa arayüzü bozma
-  if (document.getElementById('camera-video-tarama')) return;
+// ===== BAŞLAT =====
+document.addEventListener('DOMContentLoaded', () => {
+  setupView();
+  setupTabs();
+  window.addEventListener('resize', setupView);
 
-  container.innerHTML = `
-    <div class="camera-container" style="margin-bottom: 16px;">
-      <video id="camera-video-tarama" autoplay playsinline muted style="width:100%; height:100%; object-fit:cover;"></video>
-      <canvas id="camera-canvas-tarama" style="display:none;"></canvas>
-    </div>
-    
-    <div style="margin-bottom: 16px; display: flex; gap: 10px;">
-      <button class="btn btn-primary" onclick="startCamera(document.getElementById('camera-video-tarama'))" style="flex:1;">📷 Kamerayı Aç</button>
-      <button class="btn" onclick="toggleTorch()" style="flex:1; background:#333; color:white;">🔦 Fener</button>
-    </div>
-  `;
-}
+  // İlk açılışta sekmeleri hazırla
+  renderAnswerKey();
+  renderScan();
+  renderResults();
+
+  console.log('✅ Uygulama başlatıldı.');
+});

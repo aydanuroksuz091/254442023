@@ -7,6 +7,9 @@ let isProcessing = false;
 let threeStepEnabled = true;
 let verificationReadings = [];
 
+// ==========================================
+// KAMERA BAŞLATMA
+// ==========================================
 async function startCamera(videoElement) {
   try {
     videoStream = await navigator.mediaDevices.getUserMedia({
@@ -17,32 +20,32 @@ async function startCamera(videoElement) {
     await videoElement.play();
     checkTorchSupport();
     
-    // Her 500ms'de bir tarama yap
+    // Taramayı başlat
     if (scanningInterval) clearInterval(scanningInterval);
     scanningInterval = setInterval(() => {
       if (isProcessing || !videoElement.videoWidth) return;
       
-     const activeTab = document.querySelector('.tab.active').dataset.tab;
+      // Hangi sekmedeysek o sekmenin canvas'ını bul
+      const activeTab = document.querySelector('.tab.active').dataset.tab;
       const canvasId = activeTab === 'anahtar' ? 'camera-canvas-anahtar' : 'camera-canvas-tarama';
       const canvas = document.getElementById(canvasId);
+      
+      if (!canvas) return; // Eğer canvas yoksa devam etme
+
       const ctx = canvas.getContext('2d');
       canvas.width = videoElement.videoWidth;
       canvas.height = videoElement.videoHeight;
       ctx.drawImage(videoElement, 0, 0, canvas.width, canvas.height);
       
-      // Gri ve Eşikleme
-      let imgData = ctx.getImageData(0, 0, canvas.width, canvas.height);
-      imgData = convertToGrayscale(imgData);
-      imgData = thresholdImage(imgData, 130);
-      ctx.putImageData(imgData, 0, 0);
-
-      // Formu Oku
-      simulateFormRead(ctx, canvas.width, canvas.height);
+      // Görüntü İşleme fonksiyonunu çağır (image-process.js içinde)
+      if (typeof simulateFormRead === 'function') {
+        simulateFormRead(ctx, canvas.width, canvas.height);
+      }
     }, 500);
 
     return true;
   } catch (error) {
-    console.error(error);
+    console.error('Kamera hatası:', error);
     if (typeof showPopup === 'function') showPopup('Kamera açılamadı!', 'error');
     return false;
   }
@@ -56,14 +59,21 @@ function stopCamera() {
   if (scanningInterval) clearInterval(scanningInterval);
 }
 
+// ==========================================
+// FENER KONTROLÜ
+// ==========================================
 function checkTorchSupport() {
   if (!videoStream) return;
-  const capabilities = videoStream.getVideoTracks()[0].getCapabilities ? videoStream.getVideoTracks()[0].getCapabilities() : {};
+  const track = videoStream.getVideoTracks()[0];
+  const capabilities = track.getCapabilities ? track.getCapabilities() : {};
   if (!capabilities.torch) console.log('Fener desteklenmiyor.');
 }
 
 async function toggleTorch() {
-  if (!videoStream) return;
+  if (!videoStream) {
+    if (typeof showPopup === 'function') showPopup('Önce kamerayı açmalısınız.', 'info');
+    return;
+  }
   const track = videoStream.getVideoTracks()[0];
   const capabilities = track.getCapabilities ? track.getCapabilities() : {};
   if (!capabilities.torch) {
@@ -73,9 +83,12 @@ async function toggleTorch() {
   try {
     torchOn = !torchOn;
     await track.applyConstraints({ advanced: [{ torch: torchOn }] });
-  } catch (err) { console.error(err); }
+  } catch (err) { console.error('Fener hatası:', err); }
 }
 
+// ==========================================
+// ÜÇ AŞAMALI DOĞRULAMA MANTIĞI
+// ==========================================
 function handleVerification(result) {
   if (verificationReadings.length === 0) {
     verificationReadings.push(result);
@@ -112,6 +125,9 @@ function showTickIndicator(text) {
   tick.timeout = setTimeout(() => { tick.style.display = 'none'; }, 1000);
 }
 
+// ==========================================
+// OKUMAYI KAYDET VE TAMAMLA
+// ==========================================
 function finalizeReading(result) {
   isProcessing = true;
   const activeTab = document.querySelector('.tab.active').dataset.tab;
@@ -124,12 +140,15 @@ function finalizeReading(result) {
       stopCamera();
     } else {
       showPopup('Anahtar için 000000000 okutun!', 'error');
+      isProcessing = false; // Hata olursa tekrar okumaya izin ver
     }
   } else if (activeTab === 'tarama') {
     const key = getAnswerKey();
     if (!key) {
       showPopup('Önce cevap anahtarı okutulmalıdır!', 'error');
-      stopCamera(); isProcessing = false; return;
+      stopCamera(); 
+      isProcessing = false; 
+      return;
     }
     const evalRes = evaluateForm(result.answers, key);
     const name = findStudentName(result.studentId) || 'Kayıtlı Değil';
