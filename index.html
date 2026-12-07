@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#0b1220">
+  <title>OMR Optik Form Okuyucu</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <!-- ===== MASAÜSTÜ GÖRÜNÜMÜ ===== -->
+  <div id="desktop-view" style="display:none;">
+    <div class="desktop-card">
+      <h1>📄 OMR Optik Form Okuyucu</h1>
+      <p class="desktop-warning">
+        Diğer işlemlerin yapılabilmesi için uygulamanın mobil cihazdan açılması gerekir.
+      </p>
+      <a href="form.html" target="_blank" class="btn btn-primary">
+        🖨️ Optik form sayfasını aç / yazdır
+      </a>
+    </div>
+  </div>
+
+  <!-- ===== MOBİL UYGULAMA ===== -->
+  <div id="mobile-app" style="display:none;">
+
+    <header class="app-header">
+      <h1>📄 OMR Optik Form Okuyucu</h1>
+      <p class="subtitle">25 soru · 5 seçenek · 9 haneli öğrenci numarası</p>
+    </header>
+
+    <nav class="tabs">
+      <button class="tab active" data-tab="anahtar">🔑 Anahtar</button>
+      <button class="tab" data-tab="tarama">📷 Öğrenci Tarama</button>
+      <button class="tab" data-tab="sonuclar">📊 Sonuçlar</button>
+    </nav>
+
+    <main>
+      <section id="tab-anahtar" class="tab-content active">
+        <p>Anahtar sekmesi (sonra dolduracağız)</p>
+      </section>
+          <section id="tab-tarama" class="tab-content">
+        <div class="camera-container">
+          <video id="camera-video" autoplay playsinline muted></video>
+          <canvas id="camera-canvas" style="display:none;"></canvas>
+        </div>
+        
+        <div class="camera-controls">
+          <button id="btn-start-camera" class="btn btn-primary" onclick="startCamera(document.getElementById('camera-video'))">
+            📷 Kamerayı Aç
+          </button>
+          <button id="btn-torch" class="btn" style="background: #333; color: white;" onclick="toggleTorch()">
+            🔦 Fener
+          </button>
+        </div>
+      </section>
+      </section>
+      <section id="tab-sonuclar" class="tab-content">
+        <p>Sonuçlar sekmesi (sonra dolduracağız)</p>
+      </section>
+    </main>
+
+  </div>
+
+  <div id="popup-layer"></div>
+
+  <script src="js/storage.js"></script>
+  <script src="js/app.js"></script>
+    <script src="js/camera.js"></script>
+      <script src="js/image-process.js"></script>
+      <script src="js/sheet.js"></script>
+        <script src="js/export.js"></script>
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('service-worker.js')
+          .then(() => console.log('Service Worker kayıtlı ✅'))
+          .catch((err) => console.error('Service Worker hatası:', err));
+      });
+    }
+  </script>
+</body>
+</html>

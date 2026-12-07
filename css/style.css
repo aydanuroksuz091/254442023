@@ -1,0 +1,208 @@
+/* ===== GENEL ===== */
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg: #0b1220;
+  --card: #1a2436;
+  --text: #e6edf7;
+  --muted: #8ba0bd;
+  --primary: #4a9eff;
+  --success: #22c55e;
+  --danger: #ef4444;
+  --warning: #f59e0b;
+  --border: #2a3a55;
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* ===== MASAÜSTÜ ===== */
+#desktop-view {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 100vh;
+  padding: 20px;
+}
+
+.desktop-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 32px;
+  max-width: 500px;
+  text-align: center;
+}
+
+.desktop-card h1 {
+  font-size: 22px;
+  margin-bottom: 16px;
+}
+
+.desktop-warning {
+  background: #3a1a1a;
+  border: 1px solid var(--danger);
+  color: #ffb3b3;
+  padding: 14px;
+  border-radius: 10px;
+  font-size: 14px;
+  margin-bottom: 20px;
+  line-height: 1.5;
+}
+
+.btn {
+  display: inline-block;
+  padding: 12px 20px;
+  border-radius: 10px;
+  border: none;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: none;
+  transition: opacity 0.15s;
+}
+
+.btn:active { opacity: 0.75; }
+
+.btn-primary {
+  background: var(--primary);
+  color: #fff;
+}
+
+/* ===== MOBİL ===== */
+#mobile-app {
+  min-height: 100vh;
+  padding-bottom: 80px;
+}
+
+.app-header {
+  padding: 16px;
+  text-align: center;
+  border-bottom: 1px solid var(--border);
+}
+
+.app-header h1 {
+  font-size: 18px;
+  margin-bottom: 4px;
+}
+
+.subtitle {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+/* ===== SEKMELER ===== */
+.tabs {
+  display: flex;
+  background: var(--card);
+  border-bottom: 1px solid var(--border);
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+
+.tab {
+  flex: 1;
+  padding: 14px 8px;
+  background: transparent;
+  border: none;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  border-bottom: 3px solid transparent;
+  transition: all 0.15s;
+}
+
+.tab.active {
+  color: var(--primary);
+  border-bottom-color: var(--primary);
+}
+
+.tab-content {
+  display: none;
+  padding: 16px;
+}
+
+.tab-content.active {
+  display: block;
+}
+
+/* ===== POPUP ===== */
+#popup-layer {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 9999;
+}
+
+.popup {
+  position: fixed;
+  top: 20%;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 16px 24px;
+  border-radius: 12px;
+  font-weight: 600;
+  font-size: 15px;
+  max-width: 90vw;
+  text-align: center;
+  pointer-events: auto;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+  animation: popIn 0.2s ease-out;
+}
+
+.popup-success {
+  background: #000;
+  color: #22ff22;
+  border: 1px solid #22ff22;
+}
+
+.popup-error {
+  background: #ef4444;
+  color: #000;
+  border: 1px solid #000;
+}
+
+.popup-info {
+  background: var(--card);
+  color: var(--text);
+  border: 1px solid var(--border);
+}
+
+@keyframes popIn {
+  from { opacity: 0; transform: translateX(-50%) translateY(-10px); }
+  to   { opacity: 1; transform: translateX(-50%) translateY(0); }
+}
+/* ===== KAMERA ===== */
+.camera-container {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 3 / 4; /* Dikey form için */
+  background: #000;
+  border-radius: 12px;
+  overflow: hidden;
+  margin-bottom: 16px;
+  border: 2px solid var(--border);
+}
+
+#camera-video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.camera-controls {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+}
+
+.camera-controls .btn {
+  flex: 1;
+}
