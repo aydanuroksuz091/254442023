@@ -10,26 +10,27 @@
 </head>
 <body>
 
-  <!-- ===== MASAÜSTÜ GÖRÜNÜMÜ ===== -->
   <div id="desktop-view" style="display:none;">
     <div class="desktop-card">
       <h1>📄 OMR Optik Form Okuyucu</h1>
-      <p class="desktop-warning">
-        Diğer işlemlerin yapılabilmesi için uygulamanın mobil cihazdan açılması gerekir.
-      </p>
-      <a href="form.html" target="_blank" class="btn btn-primary">
-        🖨️ Optik form sayfasını aç / yazdır
-      </a>
+      <p class="desktop-warning">Diğer işlemlerin yapılabilmesi için uygulamanın mobil cihazdan açılması gerekir.</p>
+      <a href="form.html" target="_blank" class="btn btn-primary">🖨️ Optik form sayfasını aç / yazdır</a>
     </div>
   </div>
 
-  <!-- ===== MOBİL UYGULAMA ===== -->
   <div id="mobile-app" style="display:none;">
-
     <header class="app-header">
       <h1>📄 OMR Optik Form Okuyucu</h1>
       <p class="subtitle">25 soru · 5 seçenek · 9 haneli öğrenci numarası</p>
     </header>
+
+    <div style="padding: 12px 16px; background: var(--card); border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between;">
+      <span style="font-size: 14px; font-weight: 600;">✓ ÜÇ AŞAMALI DOĞRULAMA</span>
+      <label class="switch">
+        <input type="checkbox" id="three-step-toggle" checked onchange="threeStepEnabled = this.checked">
+        <span class="slider round"></span>
+      </label>
+    </div>
 
     <nav class="tabs">
       <button class="tab active" data-tab="anahtar">🔑 Anahtar</button>
@@ -38,46 +39,26 @@
     </nav>
 
     <main>
-      <section id="tab-anahtar" class="tab-content active">
-        <p>Anahtar sekmesi (sonra dolduracağız)</p>
-      </section>
-          <section id="tab-tarama" class="tab-content">
-        <div class="camera-container">
-          <video id="camera-video" autoplay playsinline muted></video>
-          <canvas id="camera-canvas" style="display:none;"></canvas>
-        </div>
-        
-        <div class="camera-controls">
-          <button id="btn-start-camera" class="btn btn-primary" onclick="startCamera(document.getElementById('camera-video'))">
-            📷 Kamerayı Aç
-          </button>
-          <button id="btn-torch" class="btn" style="background: #333; color: white;" onclick="toggleTorch()">
-            🔦 Fener
-          </button>
-        </div>
-      </section>
-      </section>
-      <section id="tab-sonuclar" class="tab-content">
-        <p>Sonuçlar sekmesi (sonra dolduracağız)</p>
-      </section>
+      <section id="tab-anahtar" class="tab-content active"></section>
+      <section id="tab-tarama" class="tab-content"></section>
+      <section id="tab-sonuclar" class="tab-content"></section>
     </main>
-
   </div>
 
   <div id="popup-layer"></div>
 
   <script src="js/storage.js"></script>
   <script src="js/app.js"></script>
-    <script src="js/camera.js"></script>
-      <script src="js/image-process.js"></script>
-      <script src="js/sheet.js"></script>
-        <script src="js/export.js"></script>
+  <script src="js/camera.js"></script>
+  <script src="js/image-process.js"></script>
+  <script src="js/sheet.js"></script>
+  <script src="js/export.js"></script>
   <script>
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
         navigator.serviceWorker.register('service-worker.js')
-          .then(() => console.log('Service Worker kayıtlı ✅'))
-          .catch((err) => console.error('Service Worker hatası:', err));
+          .then(() => console.log('SW kayıtlı ✅'))
+          .catch((err) => console.error('SW hatası:', err));
       });
     }
   </script>
